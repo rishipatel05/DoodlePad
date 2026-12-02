@@ -19,12 +19,16 @@ import androidx.compose.ui.unit.dp
 fun ToolPanel(
     brushColor: Color,
     brushSize: Float,
+    isEraser: Boolean,
+    canUndo: Boolean,
     onColorChange: (Color) -> Unit,
     onSizeChange: (Float) -> Unit,
+    onDraw: () -> Unit,
+    onErase: () -> Unit,
+    onUndo: () -> Unit,
     onClear: () -> Unit
 ) {
 
-    // Available brush colors.
     val colors = listOf(
         Color.Black,
         Color(0xFFE5484D),
@@ -57,17 +61,20 @@ fun ToolPanel(
 
                 colors.forEach { color ->
 
+                    val selected =
+                        brushColor == color && !isEraser
+
                     Box(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
                             .border(
-                                width = if (brushColor == color)
-                                    3.dp else 0.dp,
+                                width = if (selected) 3.dp else 0.dp,
 
-                                color = if (brushColor == color)
+                                color = if (selected)
                                     Color(0xFF7951B7)
-                                else Color.Transparent,
+                                else
+                                    Color.Transparent,
 
                                 shape = CircleShape
                             )
@@ -104,11 +111,54 @@ fun ToolPanel(
                 valueRange = 2f..40f
             )
 
-            OutlinedButton(
-                onClick = onClear,
-                modifier = Modifier.fillMaxWidth()
+            Text(
+                text = if (isEraser)
+                    "Current Tool: Eraser"
+                else
+                    "Current Tool: Brush"
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Clear Canvas")
+
+                Button(
+                    onClick = onDraw,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Draw")
+                }
+
+                Button(
+                    onClick = onErase,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Eraser")
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                OutlinedButton(
+                    onClick = onUndo,
+                    enabled = canUndo,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Undo")
+                }
+
+                OutlinedButton(
+                    onClick = onClear,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Clear")
+                }
             }
         }
     }

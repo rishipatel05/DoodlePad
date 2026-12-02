@@ -31,17 +31,19 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DoodleApp() {
 
-    // Store the selected brush color.
     var brushColor by remember {
         mutableStateOf(Color.Black)
     }
 
-    // Store the selected brush size.
     var brushSize by remember {
         mutableStateOf(8f)
     }
 
-    // Store all completed drawing strokes.
+    // Track whether the eraser is selected.
+    var isEraser by remember {
+        mutableStateOf(false)
+    }
+
     val strokes = remember {
         mutableStateListOf<DrawingStroke>()
     }
@@ -64,16 +66,32 @@ fun DoodleApp() {
         ToolPanel(
             brushColor = brushColor,
             brushSize = brushSize,
+            isEraser = isEraser,
+            canUndo = strokes.isNotEmpty(),
 
             onColorChange = {
                 brushColor = it
+                isEraser = false
             },
 
             onSizeChange = {
                 brushSize = it
             },
 
-            // Remove all strokes from the canvas.
+            onDraw = {
+                isEraser = false
+            },
+
+            onErase = {
+                isEraser = true
+            },
+
+            onUndo = {
+                if (strokes.isNotEmpty()) {
+                    strokes.removeAt(strokes.lastIndex)
+                }
+            },
+
             onClear = {
                 strokes.clear()
             }
@@ -87,7 +105,12 @@ fun DoodleApp() {
                 .weight(1f),
 
             strokes = strokes,
-            brushColor = brushColor,
+
+            brushColor = if (isEraser)
+                Color.White
+            else
+                brushColor,
+
             brushSize = brushSize,
 
             onStrokeFinished = {
