@@ -20,7 +20,8 @@ fun ToolPanel(
     brushColor: Color,
     brushSize: Float,
     onColorChange: (Color) -> Unit,
-    onSizeChange: (Float) -> Unit
+    onSizeChange: (Float) -> Unit,
+    onClear: () -> Unit
 ) {
 
     // Available brush colors.
@@ -102,6 +103,13 @@ fun ToolPanel(
                 onValueChange = onSizeChange,
                 valueRange = 2f..40f
             )
+
+            OutlinedButton(
+                onClick = onClear,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Clear Canvas")
+            }
         }
     }
 }

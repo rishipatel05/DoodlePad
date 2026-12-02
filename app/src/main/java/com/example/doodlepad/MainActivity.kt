@@ -41,6 +41,7 @@ fun DoodleApp() {
         mutableStateOf(8f)
     }
 
+    // Store all completed drawing strokes.
     val strokes = remember {
         mutableStateListOf<DrawingStroke>()
     }
@@ -70,6 +71,11 @@ fun DoodleApp() {
 
             onSizeChange = {
                 brushSize = it
+            },
+
+            // Remove all strokes from the canvas.
+            onClear = {
+                strokes.clear()
             }
         )
 
