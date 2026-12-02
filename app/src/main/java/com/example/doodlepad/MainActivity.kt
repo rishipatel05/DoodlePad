@@ -31,7 +31,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DoodleApp() {
 
-    // Store completed drawing strokes in Compose state.
+    // Store the selected brush color.
+    var brushColor by remember {
+        mutableStateOf(Color.Black)
+    }
+
+    // Store the selected brush size.
+    var brushSize by remember {
+        mutableStateOf(8f)
+    }
+
     val strokes = remember {
         mutableStateListOf<DrawingStroke>()
     }
@@ -51,14 +60,29 @@ fun DoodleApp() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        ToolPanel(
+            brushColor = brushColor,
+            brushSize = brushSize,
+
+            onColorChange = {
+                brushColor = it
+            },
+
+            onSizeChange = {
+                brushSize = it
+            }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         DrawingCanvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
 
             strokes = strokes,
-            brushColor = Color.Black,
-            brushSize = 8f,
+            brushColor = brushColor,
+            brushSize = brushSize,
 
             onStrokeFinished = {
                 strokes.add(it)
