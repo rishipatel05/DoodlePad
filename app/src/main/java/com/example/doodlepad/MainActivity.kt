@@ -10,8 +10,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+// Application theme colors.
+val DoodlePurple = Color(0xFF7951B7)
+val DoodleBackground = Color(0xFFF5F5FC)
 
 class MainActivity : ComponentActivity() {
 
@@ -19,8 +24,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
+
             MaterialTheme(
-                colorScheme = lightColorScheme()
+                colorScheme = lightColorScheme(
+                    primary = DoodlePurple,
+                    background = DoodleBackground
+                )
             ) {
                 DoodleApp()
             }
@@ -39,11 +48,15 @@ fun DoodleApp() {
         mutableStateOf(8f)
     }
 
-    // Track whether the eraser is selected.
     var isEraser by remember {
         mutableStateOf(false)
     }
 
+    var showClearDialog by remember {
+        mutableStateOf(false)
+    }
+
+    // Store all completed strokes.
     val strokes = remember {
         mutableStateListOf<DrawingStroke>()
     }
@@ -51,14 +64,22 @@ fun DoodleApp() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5FC))
+            .background(DoodleBackground)
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
 
         Text(
             text = "DoodlePad",
-            fontSize = 30.sp
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold,
+            color = DoodlePurple
+        )
+
+        Text(
+            text = "Your space to get creative",
+            fontSize = 14.sp,
+            color = Color(0xFF736C85)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -93,7 +114,9 @@ fun DoodleApp() {
             },
 
             onClear = {
-                strokes.clear()
+                if (strokes.isNotEmpty()) {
+                    showClearDialog = true
+                }
             }
         )
 
@@ -115,6 +138,50 @@ fun DoodleApp() {
 
             onStrokeFinished = {
                 strokes.add(it)
+            }
+        )
+    }
+
+    // Confirm before clearing the entire drawing.
+    if (showClearDialog) {
+
+        AlertDialog(
+            onDismissRequest = {
+                showClearDialog = false
+            },
+
+            title = {
+                Text("Clear Canvas?")
+            },
+
+            text = {
+                Text(
+                    "This will remove your entire drawing. " +
+                            "Are you sure you want to continue?"
+                )
+            },
+
+            confirmButton = {
+
+                TextButton(
+                    onClick = {
+                        strokes.clear()
+                        showClearDialog = false
+                    }
+                ) {
+                    Text("Clear")
+                }
+            },
+
+            dismissButton = {
+
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
             }
         )
     }
