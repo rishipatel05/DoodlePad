@@ -1,47 +1,68 @@
+
 package com.example.doodlepad
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.doodlepad.ui.theme.DoodlePadTheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
         setContent {
-            DoodlePadTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            MaterialTheme(
+                colorScheme = lightColorScheme()
+            ) {
+                DoodleApp()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun DoodleApp() {
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    DoodlePadTheme {
-        Greeting("Android")
+    // Store completed drawing strokes in Compose state.
+    val strokes = remember {
+        mutableStateListOf<DrawingStroke>()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF5F5FC))
+            .safeDrawingPadding()
+            .padding(16.dp)
+    ) {
+
+        Text(
+            text = "DoodlePad",
+            fontSize = 30.sp
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        DrawingCanvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+
+            strokes = strokes,
+            brushColor = Color.Black,
+            brushSize = 8f,
+
+            onStrokeFinished = {
+                strokes.add(it)
+            }
+        )
     }
 }
