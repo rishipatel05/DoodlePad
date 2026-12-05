@@ -81,4 +81,3 @@ The eraser uses white strokes rather than transparent pixel removal.
 - Compose Phases: https://developer.android.com/develop/ui/compose/phases
 - Drawing in Compose: https://developer.android.com/develop/ui/compose/graphics/draw/overview
 - State in Compose: https://developer.android.com/develop/ui/compose/state
-- ChatGPT: Used to assist with project planning and documentation.
